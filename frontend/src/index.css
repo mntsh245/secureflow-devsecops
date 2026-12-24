@@ -1,0 +1,171 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+/* ============================================================
+ * SecureFlow Semantic Design Tokens (MASTER_PROJECT_SPEC.md §5)
+ * ============================================================ */
+:root {
+  /* Brand & accent tokens */
+  --sf-primary: #4338ca;
+  --sf-primary-hover: #3730a3;
+  --sf-primary-foreground: #ffffff;
+  --sf-secondary: #6366f1;
+  --sf-accent: #7c3aed;
+  --sf-accent-soft: #eef2ff;
+  --sf-accent-soft-text: #3730a3;
+
+  /* Status tokens */
+  --sf-success: #16a34a;
+  --sf-success-soft: #dcfce7;
+  --sf-success-text: #166534;
+  --sf-warning: #d97706;
+  --sf-warning-soft: #fef3c7;
+  --sf-warning-text: #92400e;
+  --sf-danger: #dc2626;
+  --sf-danger-soft: #fee2e2;
+  --sf-danger-text: #991b1b;
+  --sf-info: #2563eb;
+  --sf-info-soft: #dbeafe;
+  --sf-info-text: #1e40af;
+
+  /* Light theme surfaces & typography */
+  --sf-bg: #f8fafc;
+  --sf-bg-subtle: #f1f5f9;
+  --sf-surface: #ffffff;
+  --sf-surface-hover: #f8fafc;
+  --sf-sidebar: #ffffff;
+  --sf-topbar: rgba(255, 255, 255, 0.88);
+  --sf-border: #e2e8f0;
+  --sf-border-strong: #cbd5e1;
+  --sf-text: #0f172a;
+  --sf-text-secondary: #334155;
+  --sf-text-muted: #64748b;
+  --sf-overlay: rgba(15, 23, 42, 0.45);
+  --sf-shadow-card: 0 1px 2px rgba(15, 23, 42, 0.05),
+    0 1px 3px rgba(15, 23, 42, 0.04);
+  --sf-shadow-pop: 0 12px 32px rgba(15, 23, 42, 0.12),
+    0 2px 6px rgba(15, 23, 42, 0.06);
+}
+
+.dark {
+  --sf-primary: #6366f1;
+  --sf-primary-hover: #4f46e5;
+  --sf-primary-foreground: #ffffff;
+  --sf-secondary: #818cf8;
+  --sf-accent: #8b5cf6;
+  --sf-accent-soft: rgba(99, 102, 241, 0.16);
+  --sf-accent-soft-text: #c7d2fe;
+
+  --sf-success: #22c55e;
+  --sf-success-soft: rgba(22, 163, 74, 0.18);
+  --sf-success-text: #86efac;
+  --sf-warning: #f59e0b;
+  --sf-warning-soft: rgba(217, 119, 6, 0.18);
+  --sf-warning-text: #fcd34d;
+  --sf-danger: #ef4444;
+  --sf-danger-soft: rgba(220, 38, 38, 0.18);
+  --sf-danger-text: #fca5a5;
+  --sf-info: #60a5fa;
+  --sf-info-soft: rgba(37, 99, 235, 0.18);
+  --sf-info-text: #bfdbfe;
+
+  /* Deep navy dark theme surfaces & typography */
+  --sf-bg: #0b1020;
+  --sf-bg-subtle: #11182c;
+  --sf-surface: #131c33;
+  --sf-surface-hover: #192440;
+  --sf-sidebar: #0e1529;
+  --sf-topbar: rgba(11, 16, 32, 0.86);
+  --sf-border: #23304f;
+  --sf-border-strong: #32436b;
+  --sf-text: #f8fafc;
+  --sf-text-secondary: #cbd5e1;
+  --sf-text-muted: #94a3b8;
+  --sf-overlay: rgba(2, 6, 23, 0.72);
+  --sf-shadow-card: 0 1px 2px rgba(2, 6, 23, 0.35),
+    0 1px 3px rgba(2, 6, 23, 0.25);
+  --sf-shadow-pop: 0 18px 40px rgba(2, 6, 23, 0.55),
+    0 2px 8px rgba(2, 6, 23, 0.35);
+}
+
+@theme inline {
+  --color-sf-primary: var(--sf-primary);
+  --color-sf-primary-hover: var(--sf-primary-hover);
+  --color-sf-primary-fg: var(--sf-primary-foreground);
+  --color-sf-secondary: var(--sf-secondary);
+  --color-sf-accent: var(--sf-accent);
+  --color-sf-accent-soft: var(--sf-accent-soft);
+  --color-sf-accent-soft-text: var(--sf-accent-soft-text);
+
+  --color-sf-success: var(--sf-success);
+  --color-sf-success-soft: var(--sf-success-soft);
+  --color-sf-success-text: var(--sf-success-text);
+  --color-sf-warning: var(--sf-warning);
+  --color-sf-warning-soft: var(--sf-warning-soft);
+  --color-sf-warning-text: var(--sf-warning-text);
+  --color-sf-danger: var(--sf-danger);
+  --color-sf-danger-soft: var(--sf-danger-soft);
+  --color-sf-danger-text: var(--sf-danger-text);
+  --color-sf-info: var(--sf-info);
+  --color-sf-info-soft: var(--sf-info-soft);
+  --color-sf-info-text: var(--sf-info-text);
+
+  --color-sf-bg: var(--sf-bg);
+  --color-sf-bg-subtle: var(--sf-bg-subtle);
+  --color-sf-surface: var(--sf-surface);
+  --color-sf-surface-hover: var(--sf-surface-hover);
+  --color-sf-sidebar: var(--sf-sidebar);
+  --color-sf-topbar: var(--sf-topbar);
+  --color-sf-border: var(--sf-border);
+  --color-sf-border-strong: var(--sf-border-strong);
+  --color-sf-text: var(--sf-text);
+  --color-sf-text-secondary: var(--sf-text-secondary);
+  --color-sf-text-muted: var(--sf-text-muted);
+  --color-sf-overlay: var(--sf-overlay);
+
+  --shadow-sf-card: var(--sf-shadow-card);
+  --shadow-sf-pop: var(--sf-shadow-pop);
+
+  --font-sans: "Inter", -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto,
+    Oxygen, Ubuntu, Cantarell, "Helvetica Neue", sans-serif;
+  --font-mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas,
+    "Liberation Mono", monospace;
+}
+
+@layer base {
+  html {
+    scroll-behavior: smooth;
+    font-family: var(--font-sans);
+    background-color: var(--sf-bg);
+    color: var(--sf-text);
+    -webkit-font-smoothing: antialiased;
+    -moz-osx-font-smoothing: grayscale;
+  }
+
+  body {
+    margin: 0;
+    min-height: 100vh;
+    background-color: var(--sf-bg);
+    color: var(--sf-text);
+  }
+
+  *:focus-visible {
+    outline: 2px solid var(--sf-primary);
+    outline-offset: 2px;
+  }
+}
+
+.sf-grid-bg {
+  background-image: linear-gradient(
+      to right,
+      color-mix(in srgb, var(--sf-border) 55%, transparent) 1px,
+      transparent 1px
+    ),
+    linear-gradient(
+      to bottom,
+      color-mix(in srgb, var(--sf-border) 55%, transparent) 1px,
+      transparent 1px
+    );
+  background-size: 40px 40px;
+}
