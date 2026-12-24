@@ -18,6 +18,12 @@ enum ProjectStatus {
   ARCHIVED
 }
 
+enum RepositoryVisibility {
+  PUBLIC
+  PRIVATE
+  INTERNAL
+}
+
 model User {
   id                      String                   @id @default(uuid()) @db.Uuid
   email                   String                   @unique
@@ -30,6 +36,8 @@ model User {
   sessions                Session[]
   emailVerificationTokens EmailVerificationToken[]
   passwordResetTokens     PasswordResetToken[]
+  sentInvitations         Invitation[]             @relation("SentInvitations")
+  connectedRepositories   Repository[]             @relation("ConnectedRepositories")
 
   @@map("users")
 }
@@ -84,13 +92,16 @@ model PasswordResetToken {
 }
 
 model Workspace {
-  id        String            @id @default(uuid()) @db.Uuid
-  name      String
-  slug      String            @unique
-  createdAt DateTime          @default(now()) @map("created_at")
-  updatedAt DateTime          @updatedAt @map("updated_at")
-  members   WorkspaceMember[]
-  projects  Project[]
+  id             String            @id @default(uuid()) @db.Uuid
+  name           String
+  slug           String            @unique
+  createdAt      DateTime          @default(now()) @map("created_at")
+  updatedAt      DateTime          @updatedAt @map("updated_at")
+  members        WorkspaceMember[]
+  invitations    Invitation[]
+  projects       Project[]
+  repositories   Repository[]
+  securityPolicy SecurityPolicy?
 
   @@map("workspaces")
 }
@@ -112,9 +123,54 @@ model WorkspaceMember {
   @@map("workspace_members")
 }
 
+model Invitation {
+  id          String        @id @default(uuid()) @db.Uuid
+  workspaceId String        @map("workspace_id") @db.Uuid
+  email       String
+  role        WorkspaceRole @default(DEVELOPER)
+  tokenHash   String        @unique @map("token_hash")
+  invitedById String        @map("invited_by_id") @db.Uuid
+  expiresAt   DateTime      @map("expires_at")
+  acceptedAt  DateTime?     @map("accepted_at")
+  revokedAt   DateTime?     @map("revoked_at")
+  createdAt   DateTime      @default(now()) @map("created_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  invitedBy User      @relation("SentInvitations", fields: [invitedById], references: [id], onDelete: Cascade)
+
+  @@index([workspaceId])
+  @@index([email])
+  @@map("invitations")
+}
+
+model Repository {
+  id              String               @id @default(uuid()) @db.Uuid
+  workspaceId     String               @map("workspace_id") @db.Uuid
+  owner           String
+  name            String
+  fullName        String               @map("full_name")
+  visibility      RepositoryVisibility @default(PRIVATE)
+  defaultBranch   String               @default("main") @map("default_branch")
+  htmlUrl         String?              @map("html_url")
+  latestCommitSha String?              @map("latest_commit_sha")
+  latestCommitAt  DateTime?            @map("latest_commit_at")
+  connectedById   String               @map("connected_by_id") @db.Uuid
+  createdAt       DateTime             @default(now()) @map("created_at")
+  updatedAt       DateTime             @updatedAt @map("updated_at")
+
+  workspace   Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  connectedBy User      @relation("ConnectedRepositories", fields: [connectedById], references: [id], onDelete: Cascade)
+  projects    Project[]
+
+  @@unique([workspaceId, fullName])
+  @@index([workspaceId])
+  @@map("repositories")
+}
+
 model Project {
   id            String        @id @default(uuid()) @db.Uuid
   workspaceId   String        @map("workspace_id") @db.Uuid
+  repositoryId  String?       @map("repository_id") @db.Uuid
   name          String
   description   String?
   environment   String        @default("development")
@@ -123,10 +179,28 @@ model Project {
   createdAt     DateTime      @default(now()) @map("created_at")
   updatedAt     DateTime      @updatedAt @map("updated_at")
 
-  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  workspace  Workspace   @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+  repository Repository? @relation(fields: [repositoryId], references: [id], onDelete: SetNull)
 
   @@unique([workspaceId, name])
   @@index([workspaceId])
+  @@index([repositoryId])
   @@index([status])
   @@map("projects")
+}
+
+model SecurityPolicy {
+  id               String   @id @default(uuid()) @db.Uuid
+  workspaceId      String   @unique @map("workspace_id") @db.Uuid
+  blockCritical    Boolean  @default(true) @map("block_critical")
+  blockHigh        Boolean  @default(true) @map("block_high")
+  warnMedium       Boolean  @default(true) @map("warn_medium")
+  reportLow        Boolean  @default(true) @map("report_low")
+  blockSecrets     Boolean  @default(true) @map("block_secrets")
+  blockFailedTests Boolean  @default(true) @map("block_failed_tests")
+  updatedAt        DateTime @updatedAt @map("updated_at")
+
+  workspace Workspace @relation(fields: [workspaceId], references: [id], onDelete: Cascade)
+
+  @@map("security_policies")
 }

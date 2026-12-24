@@ -1,3 +1,5 @@
+import type { WorkspaceRole } from "@prisma/client";
+
 export interface AuthenticatedUser {
   id: string;
   email: string;
@@ -18,11 +20,19 @@ export interface ActiveSessionContext {
   ipAddress: string | null;
 }
 
+export interface ActiveWorkspaceContext {
+  id: string;
+  name: string;
+  slug: string;
+  role: WorkspaceRole;
+}
+
 declare global {
   namespace Express {
     interface Request {
       user?: AuthenticatedUser;
       authSession?: ActiveSessionContext;
+      workspace?: ActiveWorkspaceContext;
     }
   }
 }
