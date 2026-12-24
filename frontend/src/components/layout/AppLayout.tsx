@@ -1,3 +1,4 @@
+import { useQuery } from "@tanstack/react-query";
 import {
   Bell,
   ChevronDown,
@@ -5,6 +6,7 @@ import {
   Home,
   LogOut,
   Menu,
+  Plus,
   Search,
   Settings,
   UserCircle,
@@ -15,6 +17,8 @@ import { Link, NavLink, Outlet, useNavigate } from "react-router-dom";
 import { ALL_NAV_ITEMS, APP_NAV_GROUPS } from "../../config/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
+import { useWorkspace } from "../../context/WorkspaceContext";
+import { workspaceApi } from "../../services/workspace";
 import { Badge, cn, Input, Logo, Modal, ThemeToggle } from "../ui";
 
 function useClickOutside(onOutside: () => void) {
@@ -42,6 +46,19 @@ export function AppLayout() {
   const navigate = useNavigate();
   const { user, logout } = useAuth();
   const { preference, setPreference } = useTheme();
+  const {
+    workspaces,
+    activeWorkspace,
+    activeWorkspaceId,
+    setActiveWorkspaceId,
+  } = useWorkspace();
+
+  const headerProjectsQuery = useQuery({
+    queryKey: ["projects", activeWorkspaceId, "", "", ""],
+    queryFn: () => workspaceApi.listProjects(activeWorkspaceId!),
+    enabled: Boolean(activeWorkspaceId),
+    staleTime: 30_000,
+  });
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -135,12 +152,14 @@ export function AppLayout() {
         <div className="rounded-lg border border-sf-border bg-sf-bg-subtle p-3">
           <div className="flex items-center justify-between gap-2">
             <span className="text-xs font-semibold text-sf-text">
-              Workspace Shell
+              Workspace Active
             </span>
-            <Badge variant="primary">Phase 3</Badge>
+            <Badge variant="primary">Phase 4</Badge>
           </div>
           <p className="mt-1 text-xs text-sf-text-muted">
-            Authenticated session active. Workspace data arrives in Phase 4.
+            {activeWorkspace
+              ? `Role: ${activeWorkspace.role}`
+              : "Create a workspace to begin."}
           </p>
         </div>
       </div>
@@ -196,24 +215,53 @@ export function AppLayout() {
                 className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-sf-border bg-sf-surface px-3 text-xs font-medium text-sf-text-secondary hover:bg-sf-surface-hover hover:text-sf-text"
               >
                 <span className="text-sf-text-muted">Workspace:</span>
-                <span className="text-sf-text">None selected</span>
+                <span className="max-w-[130px] truncate text-sf-text">
+                  {activeWorkspace?.name ?? "None selected"}
+                </span>
                 <ChevronDown className="h-3.5 w-3.5 text-sf-text-muted" />
               </button>
               {openMenu === "workspace" && (
-                <div className="absolute left-0 mt-2 w-64 rounded-xl border border-sf-border bg-sf-surface p-3 shadow-sf-pop">
-                  <p className="text-xs font-semibold text-sf-text">
-                    Workspaces
+                <div className="absolute left-0 mt-2 w-64 rounded-xl border border-sf-border bg-sf-surface p-2 shadow-sf-pop">
+                  <p className="px-2 py-1 text-[10px] font-semibold tracking-wider text-sf-text-muted uppercase">
+                    Your Workspaces
                   </p>
-                  <p className="mt-1 text-xs text-sf-text-muted">
-                    No workspaces loaded yet. Workspace creation and switching
-                    will connect to the API in Phase 4.
-                  </p>
+                  {workspaces.length === 0 ? (
+                    <p className="px-2 py-2 text-xs text-sf-text-muted">
+                      No workspaces yet.
+                    </p>
+                  ) : (
+                    <ul className="max-h-56 space-y-0.5 overflow-y-auto">
+                      {workspaces.map((ws) => (
+                        <li key={ws.id}>
+                          <button
+                            type="button"
+                            onClick={() => {
+                              setActiveWorkspaceId(ws.id);
+                              setOpenMenu(null);
+                            }}
+                            className={cn(
+                              "flex w-full cursor-pointer items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-left text-xs transition-colors",
+                              ws.id === activeWorkspaceId
+                                ? "bg-sf-accent-soft text-sf-accent-soft-text"
+                                : "text-sf-text-secondary hover:bg-sf-bg-subtle",
+                            )}
+                          >
+                            <span className="truncate font-medium">
+                              {ws.name}
+                            </span>
+                            <Badge variant="muted">{ws.role}</Badge>
+                          </button>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                   <Link
                     to="/onboarding"
                     onClick={() => setOpenMenu(null)}
-                    className="mt-2.5 inline-block text-xs font-medium text-sf-primary hover:underline"
+                    className="mt-1 flex items-center gap-1.5 border-t border-sf-border px-2.5 pt-2 pb-1 text-xs font-medium text-sf-primary hover:underline"
                   >
-                    View onboarding wizard →
+                    <Plus className="h-3.5 w-3.5" />
+                    Create workspace
                   </Link>
                 </div>
               )}
@@ -228,16 +276,49 @@ export function AppLayout() {
                 className="inline-flex h-9 cursor-pointer items-center gap-2 rounded-lg border border-sf-border bg-sf-surface px-3 text-xs font-medium text-sf-text-secondary hover:bg-sf-surface-hover hover:text-sf-text"
               >
                 <span className="text-sf-text-muted">Project:</span>
-                <span className="text-sf-text">All projects</span>
+                <span className="text-sf-text">
+                  {(headerProjectsQuery.data?.projects ?? []).length > 0
+                    ? `${(headerProjectsQuery.data?.projects ?? []).length} project(s)`
+                    : "All projects"}
+                </span>
                 <ChevronDown className="h-3.5 w-3.5 text-sf-text-muted" />
               </button>
               {openMenu === "project" && (
-                <div className="absolute left-0 mt-2 w-64 rounded-xl border border-sf-border bg-sf-surface p-3 shadow-sf-pop">
-                  <p className="text-xs font-semibold text-sf-text">Projects</p>
-                  <p className="mt-1 text-xs text-sf-text-muted">
-                    No projects yet. Connect a workspace and create projects in
-                    Phase 4.
+                <div className="absolute left-0 mt-2 w-64 rounded-xl border border-sf-border bg-sf-surface p-2 shadow-sf-pop">
+                  <p className="px-2 py-1 text-[10px] font-semibold tracking-wider text-sf-text-muted uppercase">
+                    Workspace Projects
                   </p>
+                  {(headerProjectsQuery.data?.projects ?? []).length === 0 ? (
+                    <p className="px-2 py-2 text-xs text-sf-text-muted">
+                      No projects in this workspace yet.
+                    </p>
+                  ) : (
+                    <ul className="max-h-56 space-y-0.5 overflow-y-auto">
+                      {(headerProjectsQuery.data?.projects ?? []).map((proj) => (
+                        <li key={proj.id}>
+                          <Link
+                            to={`/app/projects/${proj.id}`}
+                            onClick={() => setOpenMenu(null)}
+                            className="flex items-center justify-between gap-2 rounded-lg px-2.5 py-2 text-xs text-sf-text-secondary hover:bg-sf-bg-subtle hover:text-sf-text"
+                          >
+                            <span className="truncate font-medium">
+                              {proj.name}
+                            </span>
+                            <Badge variant="muted" className="capitalize">
+                              {proj.environment}
+                            </Badge>
+                          </Link>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
+                  <Link
+                    to="/app/projects"
+                    onClick={() => setOpenMenu(null)}
+                    className="mt-1 block border-t border-sf-border px-2.5 pt-2 pb-1 text-xs font-medium text-sf-primary hover:underline"
+                  >
+                    Manage all projects →
+                  </Link>
                 </div>
               )}
             </div>

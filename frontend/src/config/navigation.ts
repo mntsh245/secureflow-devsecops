@@ -39,7 +39,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: LayoutDashboard,
         description:
           "Live platform health, workspace metrics, and recent security activity.",
-        phase: "Phase 2 Shell · Live API Health",
+        phase: "Phase 4 · Live",
       },
       {
         label: "Projects",
@@ -47,7 +47,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: FolderGit2,
         description:
           "Create, configure, archive, and inspect software projects across environments.",
-        phase: "Phase 4",
+        phase: "Phase 4 · Live",
       },
       {
         label: "Repositories",
@@ -55,7 +55,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: GitBranch,
         description:
           "Connect authorized GitHub repositories, inspect commits, and track scans.",
-        phase: "Phase 4 / Phase 6",
+        phase: "Phase 4 · Live",
       },
     ],
   },
@@ -113,7 +113,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: Users,
         description:
           "Invite members, assign ADMIN / DEVELOPER / VIEWER roles, and manage access.",
-        phase: "Phase 4",
+        phase: "Phase 4 · Live",
       },
       {
         label: "Integrations",
@@ -137,7 +137,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: Settings,
         description:
           "Manage workspace details, security policies, notification preferences, and lifecycle.",
-        phase: "Phase 4",
+        phase: "Phase 4 · Live",
       },
     ],
   },

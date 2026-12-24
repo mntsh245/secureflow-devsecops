@@ -1,21 +1,34 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "../components/layout/AppLayout";
 import { ALL_NAV_ITEMS } from "../config/navigation";
-import { AuthShellPage } from "../pages/auth/AuthShellPage";
+import { AcceptInvitePage } from "../pages/auth/AcceptInvitePage";
 import { ForgotPasswordPage } from "../pages/auth/ForgotPasswordPage";
 import { LoginPage } from "../pages/auth/LoginPage";
 import { ResetPasswordPage } from "../pages/auth/ResetPasswordPage";
 import { SignupPage } from "../pages/auth/SignupPage";
 import { VerifyEmailPage } from "../pages/auth/VerifyEmailPage";
+import { OnboardingPage } from "../pages/onboarding/OnboardingPage";
 import { OverviewPage } from "../pages/overview/OverviewPage";
 import { PlaceholderModulePage } from "../pages/PlaceholderModulePage";
 import { ProfilePage } from "../pages/profile/ProfilePage";
+import { ProjectDetailPage } from "../pages/projects/ProjectDetailPage";
+import { ProjectsPage } from "../pages/projects/ProjectsPage";
 import { HomePage } from "../pages/public/HomePage";
+import { RepositoriesPage } from "../pages/repositories/RepositoriesPage";
+import { SettingsPage } from "../pages/settings/SettingsPage";
+import { TeamPage } from "../pages/team/TeamPage";
 import { ProtectedRoute } from "./ProtectedRoute";
 
-const moduleItems = ALL_NAV_ITEMS.filter(
-  (item) => item.to !== "/app/overview" && item.to !== "/app/profile",
-);
+const LIVE_PATHS = new Set([
+  "/app/overview",
+  "/app/projects",
+  "/app/repositories",
+  "/app/team",
+  "/app/settings",
+  "/app/profile",
+]);
+
+const moduleItems = ALL_NAV_ITEMS.filter((item) => !LIVE_PATHS.has(item.to));
 
 export function AppRouter() {
   return (
@@ -30,23 +43,15 @@ export function AppRouter() {
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
         <Route path="/reset-password" element={<ResetPasswordPage />} />
         <Route path="/verify-email" element={<VerifyEmailPage />} />
+        <Route path="/accept-invite" element={<AcceptInvitePage />} />
 
-        {/* Phase 4 onboarding wizard shell */}
+        {/* Phase 4 guided onboarding wizard */}
         <Route
           path="/onboarding"
           element={
-            <AuthShellPage
-              title="Workspace Onboarding"
-              description="Guided four-step setup wizard after account verification."
-              phase="Phase 4"
-              plannedItems={[
-                "Step 1: Create workspace",
-                "Step 2: Connect GitHub App (optional)",
-                "Step 3: Select authorized repositories",
-                "Step 4: Complete setup",
-              ]}
-              secondaryLink={{ to: "/app/overview", label: "Go to Workspace" }}
-            />
+            <ProtectedRoute>
+              <OnboardingPage />
+            </ProtectedRoute>
           }
         />
 
@@ -61,6 +66,11 @@ export function AppRouter() {
         >
           <Route index element={<Navigate to="/app/overview" replace />} />
           <Route path="overview" element={<OverviewPage />} />
+          <Route path="projects" element={<ProjectsPage />} />
+          <Route path="projects/:id" element={<ProjectDetailPage />} />
+          <Route path="repositories" element={<RepositoriesPage />} />
+          <Route path="team" element={<TeamPage />} />
+          <Route path="settings" element={<SettingsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           {moduleItems.map((item) => (
             <Route

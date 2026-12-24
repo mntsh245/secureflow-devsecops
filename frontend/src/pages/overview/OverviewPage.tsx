@@ -3,11 +3,14 @@ import {
   Activity,
   Database,
   FolderGit2,
+  GitBranch,
+  Plus,
   RefreshCw,
   Rocket,
   Server,
   ShieldAlert,
   ShieldCheck,
+  Users,
 } from "lucide-react";
 import { Link } from "react-router-dom";
 import {
@@ -26,33 +29,17 @@ import {
   PageHeader,
 } from "../../components/ui";
 import { useToast } from "../../context/ToastContext";
+import { useWorkspace } from "../../context/WorkspaceContext";
 import { fetchHealthStatus } from "../../services/health";
-
-const METRIC_CARDS = [
-  {
-    label: "Total Projects",
-    icon: FolderGit2,
-    note: "Enabled in Phase 4",
-  },
-  {
-    label: "Pipeline Runs",
-    icon: Activity,
-    note: "Enabled in Phase 6",
-  },
-  {
-    label: "Open Vulnerabilities",
-    icon: ShieldAlert,
-    note: "Enabled in Phase 8",
-  },
-  {
-    label: "Successful Deployments",
-    icon: Rocket,
-    note: "Enabled in Phase 10",
-  },
-];
+import { workspaceApi } from "../../services/workspace";
 
 export function OverviewPage() {
   const { showToast } = useToast();
+  const {
+    activeWorkspace,
+    activeWorkspaceId,
+    isLoading: wsLoading,
+  } = useWorkspace();
 
   const healthQuery = useQuery({
     queryKey: ["system-health"],
@@ -61,8 +48,17 @@ export function OverviewPage() {
     refetchOnWindowFocus: false,
   });
 
+  const summaryQuery = useQuery({
+    queryKey: ["workspace-summary", activeWorkspaceId],
+    queryFn: () => workspaceApi.getSummary(activeWorkspaceId!),
+    enabled: Boolean(activeWorkspaceId),
+  });
+
   const handleRefresh = async () => {
     const result = await healthQuery.refetch();
+    if (activeWorkspaceId) {
+      await summaryQuery.refetch();
+    }
     if (result.isError) {
       showToast({
         variant: "danger",
@@ -84,32 +80,134 @@ export function OverviewPage() {
     }
   };
 
+  const summary = summaryQuery.data?.summary;
+
   return (
     <div className="space-y-6">
       <PageHeader
         title="Overview"
-        description="Centralized workspace summary and live platform connectivity."
-        badge="Phase 2 Shell"
+        description={
+          activeWorkspace
+            ? `Real-time summary for ${activeWorkspace.name}.`
+            : "Centralized workspace summary and live platform connectivity."
+        }
+        badge={activeWorkspace?.role ?? "No Workspace"}
         actions={
-          <Button
-            variant="outline"
-            size="sm"
-            isLoading={healthQuery.isFetching}
-            leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
-            onClick={() => void handleRefresh()}
-          >
-            Recheck API Health
-          </Button>
+          <div className="flex items-center gap-2">
+            {!activeWorkspace && !wsLoading && (
+              <Link
+                to="/onboarding"
+                className={buttonClasses({ variant: "primary", size: "sm" })}
+              >
+                <Plus className="h-3.5 w-3.5" />
+                <span>Create Workspace</span>
+              </Link>
+            )}
+            <Button
+              variant="outline"
+              size="sm"
+              isLoading={healthQuery.isFetching}
+              leftIcon={<RefreshCw className="h-3.5 w-3.5" />}
+              onClick={() => void handleRefresh()}
+            >
+              Refresh
+            </Button>
+          </div>
         }
       />
 
-      <Alert variant="info" title="No placeholder production metrics">
-        In accordance with <code>MASTER_PROJECT_SPEC.md</code>, all dashboard
-        metrics use real backend data. Only live system health (
-        <code>GET /api/v1/health</code>) is active in Phase 2; project,
-        pipeline, vulnerability, and deployment panels display honest empty
-        states until their backend phases are approved.
-      </Alert>
+      {!activeWorkspace && !wsLoading && (
+        <Alert variant="info" title="Set up your first workspace">
+          Create a workspace using the{" "}
+          <Link to="/onboarding" className="font-semibold underline">
+            guided onboarding wizard
+          </Link>{" "}
+          to start managing projects, repositories, and team members.
+        </Alert>
+      )}
+
+      {/* Real Workspace Metrics */}
+      <section aria-labelledby="workspace-metrics-heading" className="space-y-3">
+        <h2
+          id="workspace-metrics-heading"
+          className="text-sm font-semibold tracking-wider text-sf-text-muted uppercase"
+        >
+          Workspace Metrics
+        </h2>
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+          <Card>
+            <CardContent className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-sf-text-muted">
+                  Total Projects
+                </span>
+                <FolderGit2 className="h-4 w-4 text-sf-primary" />
+              </div>
+              <p className="font-mono text-2xl font-semibold text-sf-text">
+                {summary ? summary.totalProjects : "—"}
+              </p>
+              <p className="text-[11px] text-sf-text-muted">
+                {summary
+                  ? `${summary.activeProjects} active · ${summary.archivedProjects} archived`
+                  : "Create a workspace"}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-sf-text-muted">
+                  Repositories
+                </span>
+                <GitBranch className="h-4 w-4 text-sf-primary" />
+              </div>
+              <p className="font-mono text-2xl font-semibold text-sf-text">
+                {summary ? summary.totalRepositories : "—"}
+              </p>
+              <p className="text-[11px] text-sf-text-muted">
+                Registered in workspace
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-sf-text-muted">
+                  Team Members
+                </span>
+                <Users className="h-4 w-4 text-sf-primary" />
+              </div>
+              <p className="font-mono text-2xl font-semibold text-sf-text">
+                {summary ? summary.totalMembers : "—"}
+              </p>
+              <p className="text-[11px] text-sf-text-muted">
+                {summary
+                  ? `${summary.pendingInvitations} pending invite(s)`
+                  : "No workspace selected"}
+              </p>
+            </CardContent>
+          </Card>
+
+          <Card>
+            <CardContent className="space-y-1.5">
+              <div className="flex items-center justify-between">
+                <span className="text-xs font-medium text-sf-text-muted">
+                  Open Vulnerabilities
+                </span>
+                <ShieldAlert className="h-4 w-4 text-sf-text-muted" />
+              </div>
+              <p className="font-mono text-2xl font-semibold text-sf-text-muted">
+                —
+              </p>
+              <p className="text-[11px] text-sf-text-muted">
+                Enabled in Phases 7–8
+              </p>
+            </CardContent>
+          </Card>
+        </div>
+      </section>
 
       {/* Live Backend & Database Health */}
       <section aria-labelledby="platform-health-heading" className="space-y-3">
@@ -118,7 +216,7 @@ export function OverviewPage() {
             id="platform-health-heading"
             className="text-sm font-semibold tracking-wider text-sf-text-muted uppercase"
           >
-            Live Platform Health
+            Platform Health
           </h2>
           <code className="text-xs text-sf-text-muted">GET /api/v1/health</code>
         </div>
@@ -144,10 +242,7 @@ export function OverviewPage() {
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-2">
-                  <Server
-                    className="h-5 w-5 text-sf-primary"
-                    aria-hidden="true"
-                  />
+                  <Server className="h-5 w-5 text-sf-primary" />
                   <Badge
                     dot
                     variant={
@@ -171,10 +266,7 @@ export function OverviewPage() {
                   </p>
                 </div>
                 <div className="flex flex-col items-end gap-2">
-                  <Database
-                    className="h-5 w-5 text-sf-primary"
-                    aria-hidden="true"
-                  />
+                  <Database className="h-5 w-5 text-sf-primary" />
                   <Badge
                     dot
                     variant={
@@ -205,85 +297,86 @@ export function OverviewPage() {
         )}
       </section>
 
-      {/* Honest Metric Card Shells */}
-      <section aria-labelledby="workspace-metrics-heading" className="space-y-3">
-        <h2
-          id="workspace-metrics-heading"
-          className="text-sm font-semibold tracking-wider text-sf-text-muted uppercase"
-        >
-          Workspace Metrics
-        </h2>
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
-          {METRIC_CARDS.map((metric) => {
-            const Icon = metric.icon;
-            return (
-              <Card key={metric.label}>
-                <CardContent className="space-y-2">
-                  <div className="flex items-center justify-between">
-                    <span className="text-xs font-medium text-sf-text-muted">
-                      {metric.label}
-                    </span>
-                    <Icon
-                      className="h-4 w-4 text-sf-text-muted"
-                      aria-hidden="true"
-                    />
-                  </div>
-                  <p className="font-mono text-2xl font-semibold text-sf-text-muted">
-                    —
-                  </p>
-                  <p className="text-[11px] text-sf-text-muted">{metric.note}</p>
-                </CardContent>
-              </Card>
-            );
-          })}
-        </div>
-      </section>
-
-      {/* Empty States for Future Sections */}
+      {/* Recent Projects + Future Scans Empty State */}
       <div className="grid gap-6 lg:grid-cols-2">
         <Card>
-          <CardHeader>
-            <CardTitle>Recent Projects</CardTitle>
-            <CardDescription>
-              Projects connected to your active workspace.
-            </CardDescription>
+          <CardHeader className="flex flex-row items-center justify-between">
+            <div>
+              <CardTitle>Recent Projects</CardTitle>
+              <CardDescription>
+                Latest projects in your active workspace.
+              </CardDescription>
+            </div>
+            {activeWorkspace && (
+              <Link
+                to="/app/projects"
+                className="text-xs font-medium text-sf-primary hover:underline"
+              >
+                View all
+              </Link>
+            )}
           </CardHeader>
           <CardContent>
-            <EmptyState
-              icon={<FolderGit2 className="h-5 w-5" />}
-              title="No projects yet"
-              description="Workspace and project management will be connected to PostgreSQL in Phase 4."
-              action={
-                <Link
-                  to="/app/projects"
-                  className={buttonClasses({ variant: "outline", size: "sm" })}
-                >
-                  Open Projects Shell
-                </Link>
-              }
-            />
+            {!summary || summary.recentProjects.length === 0 ? (
+              <EmptyState
+                icon={<FolderGit2 className="h-5 w-5" />}
+                title="No projects yet"
+                description="Create your first project to organize repositories and security scans."
+                action={
+                  <Link
+                    to={activeWorkspace ? "/app/projects" : "/onboarding"}
+                    className={buttonClasses({ variant: "outline", size: "sm" })}
+                  >
+                    {activeWorkspace ? "Go to Projects" : "Create Workspace"}
+                  </Link>
+                }
+              />
+            ) : (
+              <ul className="divide-y divide-sf-border">
+                {summary.recentProjects.map((project) => (
+                  <li
+                    key={project.id}
+                    className="flex items-center justify-between gap-3 py-3 first:pt-0 last:pb-0"
+                  >
+                    <div className="min-w-0">
+                      <Link
+                        to={`/app/projects/${project.id}`}
+                        className="truncate text-sm font-medium text-sf-text hover:text-sf-primary hover:underline"
+                      >
+                        {project.name}
+                      </Link>
+                      <p className="text-xs text-sf-text-muted">
+                        {project.repository?.fullName ?? "No repository linked"}
+                      </p>
+                    </div>
+                    <Badge variant="muted" className="capitalize">
+                      {project.environment}
+                    </Badge>
+                  </li>
+                ))}
+              </ul>
+            )}
           </CardContent>
         </Card>
 
         <Card>
           <CardHeader>
-            <CardTitle>Latest Security Scans</CardTitle>
+            <CardTitle>Pipelines &amp; Security Scans</CardTitle>
             <CardDescription>
-              Semgrep, Trivy, Gitleaks, and OWASP ZAP executions.
+              GitHub Actions runs, Semgrep, Trivy, Gitleaks, and ZAP.
             </CardDescription>
           </CardHeader>
           <CardContent>
             <EmptyState
               icon={<ShieldCheck className="h-5 w-5" />}
-              title="No security scans recorded"
-              description="Automated CI/CD security scanning and finding ingestion arrive in Phases 7–8."
+              title="No pipeline or scan activity yet"
+              description="Workflow sync arrives in Phase 6 and automated security scanners arrive in Phase 7."
               action={
-                <Link
-                  to="/app/scans"
-                  className={buttonClasses({ variant: "outline", size: "sm" })}
-                >
-                  Open Scans Shell
-                </Link>
+                <div className="flex items-center gap-2 text-xs text-sf-text-muted">
+                  <Activity className="h-3.5 w-3.5" />
+                  <span>Deployments arrive in Phase 10</span>
+                  <Rocket className="h-3.5 w-3.5" />
+                </div>
               }
             />
           </CardContent>

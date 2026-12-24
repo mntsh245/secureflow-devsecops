@@ -4,6 +4,7 @@ import { createRoot } from "react-dom/client";
 import { AuthProvider } from "./context/AuthContext";
 import { ThemeProvider } from "./context/ThemeContext";
 import { ToastProvider } from "./context/ToastContext";
+import { WorkspaceProvider } from "./context/WorkspaceContext";
 import "./index.css";
 import { AppRouter } from "./routes/AppRouter";
 
@@ -27,7 +28,9 @@ createRoot(rootElement).render(
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <AppRouter />
+            <WorkspaceProvider>
+              <AppRouter />
+            </WorkspaceProvider>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>

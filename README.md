@@ -2,8 +2,8 @@
 
 Enterprise-grade DevSecOps Management SaaS Platform.
 
-> **Current Status:** Phase 3 – Authentication (`MASTER_PROJECT_SPEC.md` v1.0).  
-> Workspace/project CRUD, GitHub App integration, security scanners, and AWS deployment belong to later approved phases.
+> **Current Status:** Phase 4 – Workspace & Projects (`MASTER_PROJECT_SPEC.md` v1.0).  
+> Complete OpenAPI docs, GitHub App OAuth/webhooks, security scanners, vulnerability triage, and AWS deployment belong to later approved phases.
 
 ---
 

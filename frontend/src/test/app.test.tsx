@@ -5,6 +5,7 @@ import { ThemeToggle } from "../components/ui";
 import { AuthProvider } from "../context/AuthContext";
 import { ThemeProvider } from "../context/ThemeContext";
 import { ToastProvider } from "../context/ToastContext";
+import { WorkspaceProvider } from "../context/WorkspaceContext";
 import { AppRouter } from "../routes/AppRouter";
 
 const MOCK_USER = {
@@ -49,6 +50,12 @@ function mockFetch(handlers: {
         )
       );
     }
+    if (url.endsWith("/api/v1/workspaces")) {
+      return new Response(JSON.stringify({ workspaces: [] }), {
+        status: 200,
+        headers: { "Content-Type": "application/json" },
+      });
+    }
     return new Response(JSON.stringify({}), {
       status: 200,
       headers: { "Content-Type": "application/json" },
@@ -67,7 +74,9 @@ function renderApp(initialPath = "/") {
       <ThemeProvider>
         <ToastProvider>
           <AuthProvider>
-            <AppRouter />
+            <WorkspaceProvider>
+              <AppRouter />
+            </WorkspaceProvider>
           </AuthProvider>
         </ToastProvider>
       </ThemeProvider>
