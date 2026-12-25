@@ -15,6 +15,13 @@ const envSchema = z.object({
   EMAIL_VERIFICATION_TTL_HOURS: z.coerce.number().int().min(1).max(168).default(24),
   PASSWORD_RESET_TTL_MINUTES: z.coerce.number().int().min(5).max(1440).default(60),
   INVITATION_TTL_DAYS: z.coerce.number().int().min(1).max(30).default(7),
+  SESSION_SECRET: z.string().min(16).optional(),
+  GITHUB_APP_ID: z.string().min(1).optional(),
+  GITHUB_APP_SLUG: z.string().min(1).optional(),
+  GITHUB_PRIVATE_KEY: z.string().min(1).optional(),
+  GITHUB_WEBHOOK_SECRET: z.string().min(16).optional(),
+  GITHUB_DEFAULT_WORKFLOW_ID: z.string().min(1).default("ci.yml"),
+  INTERNAL_INGEST_SECRET: z.string().min(16).optional(),
 });
 
 const parsed = envSchema.safeParse(process.env);

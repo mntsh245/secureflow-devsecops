@@ -2,6 +2,7 @@ import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app";
 import { prisma } from "../src/config/prisma";
+import * as auditService from "../src/services/audit.service";
 import * as sessionService from "../src/services/auth/session.service";
 import * as projectService from "../src/services/workspace/project.service";
 import * as repositoryService from "../src/services/workspace/repository.service";
@@ -64,6 +65,7 @@ describe("Workspace RBAC & Resource APIs", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(auditService, "recordAuditEvent").mockResolvedValue();
     vi.spyOn(sessionService, "validateSessionToken").mockResolvedValue({
       user: AUTH_USER,
       session: AUTH_SESSION,

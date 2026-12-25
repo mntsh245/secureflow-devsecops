@@ -33,6 +33,7 @@ declare global {
       user?: AuthenticatedUser;
       authSession?: ActiveSessionContext;
       workspace?: ActiveWorkspaceContext;
+      rawBody?: Buffer;
     }
   }
 }

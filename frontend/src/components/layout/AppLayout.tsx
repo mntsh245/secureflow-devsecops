@@ -1,4 +1,4 @@
-import { useQuery } from "@tanstack/react-query";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import {
   Bell,
   ChevronDown,
@@ -18,6 +18,7 @@ import { ALL_NAV_ITEMS, APP_NAV_GROUPS } from "../../config/navigation";
 import { useAuth } from "../../context/AuthContext";
 import { useTheme } from "../../context/ThemeContext";
 import { useWorkspace } from "../../context/WorkspaceContext";
+import { platformApi } from "../../services/platform";
 import { workspaceApi } from "../../services/workspace";
 import { Badge, cn, Input, Logo, Modal, ThemeToggle } from "../ui";
 
@@ -53,12 +54,23 @@ export function AppLayout() {
     setActiveWorkspaceId,
   } = useWorkspace();
 
+  const queryClient = useQueryClient();
   const headerProjectsQuery = useQuery({
     queryKey: ["projects", activeWorkspaceId, "", "", ""],
     queryFn: () => workspaceApi.listProjects(activeWorkspaceId!),
     enabled: Boolean(activeWorkspaceId),
     staleTime: 30_000,
   });
+
+  const notificationsQuery = useQuery({
+    queryKey: ["notifications", activeWorkspaceId],
+    queryFn: () => platformApi.listNotifications(activeWorkspaceId!),
+    enabled: Boolean(activeWorkspaceId),
+    staleTime: 30_000,
+  });
+
+  const unreadCount = notificationsQuery.data?.unreadCount ?? 0;
+  const notificationList = notificationsQuery.data?.notifications ?? [];
   const [sidebarOpen, setSidebarOpen] = useState(false);
   const [searchOpen, setSearchOpen] = useState(false);
   const [searchQuery, setSearchQuery] = useState("");
@@ -351,19 +363,66 @@ export function AppLayout() {
                 className="inline-flex h-9 w-9 cursor-pointer items-center justify-center rounded-lg border border-sf-border bg-sf-surface text-sf-text-secondary hover:bg-sf-surface-hover hover:text-sf-text"
               >
                 <Bell className="h-4 w-4" />
+                {unreadCount > 0 && (
+                  <span
+                    aria-hidden="true"
+                    className="absolute top-1.5 right-1.5 h-2 w-2 rounded-full bg-sf-danger"
+                  />
+                )}
               </button>
               {openMenu === "notifications" && (
-                <div className="absolute right-0 mt-2 w-72 rounded-xl border border-sf-border bg-sf-surface p-4 shadow-sf-pop">
-                  <div className="flex items-center justify-between">
+                <div className="absolute right-0 mt-2 w-80 rounded-xl border border-sf-border bg-sf-surface p-3 shadow-sf-pop">
+                  <div className="flex items-center justify-between px-1">
                     <p className="text-xs font-semibold text-sf-text">
                       Notifications
                     </p>
-                    <Badge variant="muted">0 unread</Badge>
+                    <Badge variant={unreadCount > 0 ? "danger" : "muted"}>
+                      {unreadCount} unread
+                    </Badge>
                   </div>
-                  <p className="mt-2 text-xs text-sf-text-muted">
-                    No notifications yet. Pipeline, scan, and deployment alerts
-                    will appear here once connected.
-                  </p>
+                  {notificationList.length === 0 ? (
+                    <p className="mt-2 px-1 text-xs text-sf-text-muted">
+                      No notifications yet. Pipeline, scan, and deployment alerts
+                      will appear here once connected.
+                    </p>
+                  ) : (
+                    <ul className="mt-2 max-h-64 divide-y divide-sf-border overflow-y-auto">
+                      {notificationList.map((n) => (
+                        <li key={n.id} className="px-1 py-2">
+                          <div className="flex items-start justify-between gap-2">
+                            <p
+                              className={cn(
+                                "text-xs text-sf-text",
+                                !n.isRead && "font-semibold",
+                              )}
+                            >
+                              {n.title}
+                            </p>
+                            {!n.isRead && activeWorkspaceId && (
+                              <button
+                                type="button"
+                                onClick={() => {
+                                  void platformApi
+                                    .markNotificationRead(activeWorkspaceId, n.id)
+                                    .then(() =>
+                                      queryClient.invalidateQueries({
+                                        queryKey: ["notifications", activeWorkspaceId],
+                                      }),
+                                    );
+                                }}
+                                className="cursor-pointer text-[10px] font-medium text-sf-primary hover:underline"
+                              >
+                                Mark read
+                              </button>
+                            )}
+                          </div>
+                          <p className="mt-0.5 text-[11px] text-sf-text-muted">
+                            {n.message}
+                          </p>
+                        </li>
+                      ))}
+                    </ul>
+                  )}
                 </div>
               )}
             </div>

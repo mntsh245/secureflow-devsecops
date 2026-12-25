@@ -129,7 +129,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: ScrollText,
         description:
           "Immutable trail of authentication, policy, role, scan, and deployment events.",
-        phase: "Phase 5",
+        phase: "Phase 5 · Live",
       },
       {
         label: "Settings",

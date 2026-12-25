@@ -2,8 +2,9 @@
 
 Enterprise-grade DevSecOps Management SaaS Platform.
 
-> **Current Status:** Phase 4 – Workspace & Projects (`MASTER_PROJECT_SPEC.md` v1.0).  
-> Complete OpenAPI docs, GitHub App OAuth/webhooks, security scanners, vulnerability triage, and AWS deployment belong to later approved phases.
+> **Current Status:** Phase 5 – Backend APIs (`MASTER_PROJECT_SPEC.md` v1.0).  
+> Interactive OpenAPI docs: `http://localhost:5000/api/v1/docs` (spec at `/api/v1/openapi.json`).  
+> GitHub App OAuth/webhooks, security scanners, vulnerability triage UI, report generation, and AWS deployment belong to later approved phases.
 
 ---
 

@@ -7,6 +7,7 @@ import {
   revokeInvitation,
   updateMemberRole,
 } from "../services/workspace/team.service";
+import { recordAuditEvent } from "../services/audit.service";
 import { asyncHandler } from "../utils/asyncHandler";
 
 export const listTeamController = asyncHandler(
@@ -55,6 +56,15 @@ export const updateMemberRoleController = asyncHandler(
       req.params.id,
       req.body.role,
     );
+    await recordAuditEvent({
+      workspaceId: req.workspace!.id,
+      actorUserId: req.user!.id,
+      action: "team.role_updated",
+      resourceType: "workspace_member",
+      resourceId: req.params.id,
+      metadata: { role: req.body.role },
+      ipAddress: req.ip,
+    });
     res.status(200).json({ member, message: "Member role updated" });
   },
 );

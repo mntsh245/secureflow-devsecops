@@ -12,6 +12,7 @@ import {
   revokeSessionById,
   rotateSession,
 } from "../services/auth/session.service";
+import { recordAuditEvent } from "../services/audit.service";
 import { asyncHandler } from "../utils/asyncHandler";
 import {
   clearCsrfCookie,
@@ -42,6 +43,13 @@ export const registerController = asyncHandler(
     );
     setSessionCookie(res, createdSession.rawToken, createdSession.session.expiresAt);
     const csrfToken = issueCsrfCookie(res);
+    await recordAuditEvent({
+      actorUserId: user.id,
+      action: "auth.register",
+      resourceType: "user",
+      resourceId: user.id,
+      ipAddress: req.ip,
+    });
     res.status(201).json({
       user,
       csrfToken,
@@ -59,6 +67,13 @@ export const loginController = asyncHandler(
     );
     setSessionCookie(res, createdSession.rawToken, createdSession.session.expiresAt);
     const csrfToken = issueCsrfCookie(res);
+    await recordAuditEvent({
+      actorUserId: user.id,
+      action: "auth.login",
+      resourceType: "user",
+      resourceId: user.id,
+      ipAddress: req.ip,
+    });
     res.status(200).json({ user, csrfToken });
   },
 );

@@ -1,6 +1,7 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "../components/layout/AppLayout";
 import { ALL_NAV_ITEMS } from "../config/navigation";
+import { AuditLogsPage } from "../pages/audit-logs/AuditLogsPage";
 import { AcceptInvitePage } from "../pages/auth/AcceptInvitePage";
 import { ForgotPasswordPage } from "../pages/auth/ForgotPasswordPage";
 import { LoginPage } from "../pages/auth/LoginPage";
@@ -24,6 +25,7 @@ const LIVE_PATHS = new Set([
   "/app/projects",
   "/app/repositories",
   "/app/team",
+  "/app/audit-logs",
   "/app/settings",
   "/app/profile",
 ]);
@@ -70,6 +72,7 @@ export function AppRouter() {
           <Route path="projects/:id" element={<ProjectDetailPage />} />
           <Route path="repositories" element={<RepositoriesPage />} />
           <Route path="team" element={<TeamPage />} />
+          <Route path="audit-logs" element={<AuditLogsPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="profile" element={<ProfilePage />} />
           {moduleItems.map((item) => (

@@ -1,6 +1,7 @@
 import request from "supertest";
 import { beforeEach, describe, expect, it, vi } from "vitest";
 import { createApp } from "../src/app";
+import * as auditService from "../src/services/audit.service";
 import * as authService from "../src/services/auth/auth.service";
 import * as sessionService from "../src/services/auth/session.service";
 import { AppError } from "../src/utils/AppError";
@@ -51,6 +52,7 @@ describe("Authentication & Session API", () => {
 
   beforeEach(() => {
     vi.restoreAllMocks();
+    vi.spyOn(auditService, "recordAuditEvent").mockResolvedValue();
   });
 
   it("issues CSRF cookie on GET /api/v1/auth/csrf", async () => {

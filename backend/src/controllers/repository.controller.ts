@@ -5,6 +5,7 @@ import {
   getRepositoryById,
   listRepositories,
 } from "../services/workspace/repository.service";
+import { recordAuditEvent } from "../services/audit.service";
 import { asyncHandler } from "../utils/asyncHandler";
 
 export const listRepositoriesController = asyncHandler(
@@ -21,6 +22,15 @@ export const connectRepositoryController = asyncHandler(
       req.user!.id,
       req.body,
     );
+    await recordAuditEvent({
+      workspaceId: req.workspace!.id,
+      actorUserId: req.user!.id,
+      action: "repository.connected",
+      resourceType: "repository",
+      resourceId: repository.id,
+      metadata: { fullName: repository.fullName },
+      ipAddress: req.ip,
+    });
     res.status(201).json({ repository });
   },
 );
@@ -38,6 +48,14 @@ export const getRepositoryController = asyncHandler(
 export const disconnectRepositoryController = asyncHandler(
   async (req: Request, res: Response): Promise<void> => {
     await disconnectRepository(req.workspace!.id, req.params.id);
+    await recordAuditEvent({
+      workspaceId: req.workspace!.id,
+      actorUserId: req.user!.id,
+      action: "repository.disconnected",
+      resourceType: "repository",
+      resourceId: req.params.id,
+      ipAddress: req.ip,
+    });
     res.status(200).json({ message: "Repository disconnected" });
   },
 );
