@@ -11,9 +11,9 @@
     "typecheck": "tsc -p tsconfig.json --noEmit",
     "test": "vitest run",
     "db:generate": "prisma generate --schema=../database/prisma/schema.prisma",
-    "db:migrate": "prisma migrate dev --schema=../database/prisma/schema.prisma",
-    "db:migrate:deploy": "prisma migrate deploy --schema=../database/prisma/schema.prisma",
-    "db:status": "prisma migrate status --schema=../database/prisma/schema.prisma"
+    "db:migrate": "dotenv -e ../.env -- prisma migrate dev --schema=../database/prisma/schema.prisma",
+    "db:migrate:deploy": "dotenv -e ../.env -- prisma migrate deploy --schema=../database/prisma/schema.prisma",
+    "db:status": "dotenv -e ../.env -- prisma migrate status --schema=../database/prisma/schema.prisma"
   },
   "dependencies": {
     "@prisma/client": "^6.16.2",
@@ -34,6 +34,7 @@
     "@types/node": "^22.10.0",
     "@types/supertest": "^6.0.2",
     "@types/swagger-ui-express": "^4.1.8",
+    "dotenv-cli": "^11.1.0",
     "prisma": "^6.16.2",
     "supertest": "^7.0.0",
     "tsx": "^4.19.2",

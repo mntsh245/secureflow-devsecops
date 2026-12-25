@@ -1,9 +1,9 @@
 import { Router } from "express";
+import { dispatchPipelineLiveController } from "../controllers/github.controller";
 import {
   acceptFindingRiskController,
   approveDeploymentController,
   dispatchDeploymentController,
-  dispatchPipelineController,
   dispatchScanController,
   downloadReportController,
   generateReportController,
@@ -67,7 +67,7 @@ pipelinesRouter.post(
   requireCsrf,
   requireWorkspaceRole("ADMIN", "DEVELOPER"),
   validateRequest({ body: dispatchPipelineSchema }),
-  dispatchPipelineController,
+  dispatchPipelineLiveController,
 );
 pipelinesRouter.get(
   "/:id",

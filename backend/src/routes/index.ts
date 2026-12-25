@@ -2,7 +2,9 @@ import { Router } from "express";
 import swaggerUi from "swagger-ui-express";
 import { openApiSpec } from "../config/openapi";
 import { authRouter } from "./auth.routes";
+import { githubIntegrationRouter } from "./github.routes";
 import { healthRouter } from "./health.routes";
+import { internalRouter } from "./internal.routes";
 import {
   auditLogsRouter,
   deploymentsRouter,
@@ -33,7 +35,9 @@ apiRouter.use("/workspaces", workspaceRouter);
 apiRouter.use("/projects", projectRouter);
 apiRouter.use("/repositories", repositoryRouter);
 apiRouter.use("/team", teamRouter);
+apiRouter.use("/integrations/github", githubIntegrationRouter);
 apiRouter.use("/integrations", integrationsRouter);
+apiRouter.use("/internal", internalRouter);
 apiRouter.use("/pipelines", pipelinesRouter);
 apiRouter.use("/scans", scansRouter);
 apiRouter.use("/findings", findingsRouter);

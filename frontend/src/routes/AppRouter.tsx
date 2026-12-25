@@ -1,6 +1,5 @@
 import { BrowserRouter, Navigate, Route, Routes } from "react-router-dom";
 import { AppLayout } from "../components/layout/AppLayout";
-import { ALL_NAV_ITEMS } from "../config/navigation";
 import { AuditLogsPage } from "../pages/audit-logs/AuditLogsPage";
 import { AcceptInvitePage } from "../pages/auth/AcceptInvitePage";
 import { ForgotPasswordPage } from "../pages/auth/ForgotPasswordPage";
@@ -8,29 +7,24 @@ import { LoginPage } from "../pages/auth/LoginPage";
 import { ResetPasswordPage } from "../pages/auth/ResetPasswordPage";
 import { SignupPage } from "../pages/auth/SignupPage";
 import { VerifyEmailPage } from "../pages/auth/VerifyEmailPage";
+import { DeploymentsPage } from "../pages/deployments/DeploymentsPage";
+import { IntegrationsPage } from "../pages/integrations/IntegrationsPage";
 import { OnboardingPage } from "../pages/onboarding/OnboardingPage";
 import { OverviewPage } from "../pages/overview/OverviewPage";
-import { PlaceholderModulePage } from "../pages/PlaceholderModulePage";
+import { PipelineDetailPage } from "../pages/pipelines/PipelineDetailPage";
+import { PipelinesPage } from "../pages/pipelines/PipelinesPage";
 import { ProfilePage } from "../pages/profile/ProfilePage";
 import { ProjectDetailPage } from "../pages/projects/ProjectDetailPage";
 import { ProjectsPage } from "../pages/projects/ProjectsPage";
 import { HomePage } from "../pages/public/HomePage";
+import { ReportsPage } from "../pages/reports/ReportsPage";
 import { RepositoriesPage } from "../pages/repositories/RepositoriesPage";
+import { ScansPage } from "../pages/scans/ScansPage";
 import { SettingsPage } from "../pages/settings/SettingsPage";
 import { TeamPage } from "../pages/team/TeamPage";
+import { FindingDetailPage } from "../pages/vulnerabilities/FindingDetailPage";
+import { VulnerabilitiesPage } from "../pages/vulnerabilities/VulnerabilitiesPage";
 import { ProtectedRoute } from "./ProtectedRoute";
-
-const LIVE_PATHS = new Set([
-  "/app/overview",
-  "/app/projects",
-  "/app/repositories",
-  "/app/team",
-  "/app/audit-logs",
-  "/app/settings",
-  "/app/profile",
-]);
-
-const moduleItems = ALL_NAV_ITEMS.filter((item) => !LIVE_PATHS.has(item.to));
 
 export function AppRouter() {
   return (
@@ -39,7 +33,7 @@ export function AppRouter() {
         {/* Public homepage */}
         <Route path="/" element={<HomePage />} />
 
-        {/* Phase 3 authentication pages */}
+        {/* Authentication pages */}
         <Route path="/login" element={<LoginPage />} />
         <Route path="/signup" element={<SignupPage />} />
         <Route path="/forgot-password" element={<ForgotPasswordPage />} />
@@ -47,7 +41,7 @@ export function AppRouter() {
         <Route path="/verify-email" element={<VerifyEmailPage />} />
         <Route path="/accept-invite" element={<AcceptInvitePage />} />
 
-        {/* Phase 4 guided onboarding wizard */}
+        {/* Guided onboarding wizard */}
         <Route
           path="/onboarding"
           element={
@@ -57,7 +51,7 @@ export function AppRouter() {
           }
         />
 
-        {/* Protected authenticated application */}
+        {/* Protected authenticated application — all 13 routes live */}
         <Route
           path="/app"
           element={
@@ -71,17 +65,18 @@ export function AppRouter() {
           <Route path="projects" element={<ProjectsPage />} />
           <Route path="projects/:id" element={<ProjectDetailPage />} />
           <Route path="repositories" element={<RepositoriesPage />} />
+          <Route path="pipelines" element={<PipelinesPage />} />
+          <Route path="pipelines/:id" element={<PipelineDetailPage />} />
+          <Route path="vulnerabilities" element={<VulnerabilitiesPage />} />
+          <Route path="vulnerabilities/:id" element={<FindingDetailPage />} />
+          <Route path="scans" element={<ScansPage />} />
+          <Route path="deployments" element={<DeploymentsPage />} />
+          <Route path="reports" element={<ReportsPage />} />
           <Route path="team" element={<TeamPage />} />
+          <Route path="integrations" element={<IntegrationsPage />} />
           <Route path="audit-logs" element={<AuditLogsPage />} />
           <Route path="settings" element={<SettingsPage />} />
           <Route path="profile" element={<ProfilePage />} />
-          {moduleItems.map((item) => (
-            <Route
-              key={item.to}
-              path={item.to.replace(/^\/app\//, "")}
-              element={<PlaceholderModulePage item={item} />}
-            />
-          ))}
         </Route>
 
         {/* Fallback */}

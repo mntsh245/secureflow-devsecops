@@ -1,0 +1,11 @@
+title = "SecureFlow Gitleaks Configuration"
+
+[extend]
+useDefault = true
+
+[allowlist]
+description = "Ignore example templates and test fixtures containing dummy placeholders"
+paths = [
+  '''\.env\.example$''',
+  '''backend/tests/.*\.test\.ts$''',
+]

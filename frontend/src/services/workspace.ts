@@ -77,6 +77,18 @@ export interface WorkspaceSummary {
   totalRepositories: number;
   totalMembers: number;
   pendingInvitations: number;
+  totalPipelineRuns: number;
+  pipelineSuccessRate: number | null;
+  openVulnerabilities: number;
+  criticalVulnerabilities: number;
+  successfulDeployments: number;
+  severityDistribution: {
+    CRITICAL: number;
+    HIGH: number;
+    MEDIUM: number;
+    LOW: number;
+    INFO: number;
+  };
   recentProjects: Array<{
     id: string;
     name: string;
@@ -88,6 +100,22 @@ export interface WorkspaceSummary {
       fullName: string;
       visibility: RepositoryVisibility;
     } | null;
+  }>;
+  latestScans: Array<{
+    id: string;
+    type: string;
+    scanner: string;
+    status: string;
+    createdAt: string;
+    project: { id: string; name: string };
+    _count: { findings: number };
+  }>;
+  recentActivities: Array<{
+    id: string;
+    action: string;
+    resourceType: string;
+    createdAt: string;
+    actor: { id: string; name: string } | null;
   }>;
 }
 

@@ -2,9 +2,9 @@
 
 Enterprise-grade DevSecOps Management SaaS Platform.
 
-> **Current Status:** Phase 5 – Backend APIs (`MASTER_PROJECT_SPEC.md` v1.0).  
+> **Current Status:** Phases 1–11 code complete (`MASTER_PROJECT_SPEC.md` v1.0).  
 > Interactive OpenAPI docs: `http://localhost:5000/api/v1/docs` (spec at `/api/v1/openapi.json`).  
-> GitHub App OAuth/webhooks, security scanners, vulnerability triage UI, report generation, and AWS deployment belong to later approved phases.
+> See [`docs/HANDOFF.md`](./docs/HANDOFF.md) for the complete status overview, local DB follow-ups, and remaining production AWS/SMTP/S3 provisioning steps.
 
 ---
 

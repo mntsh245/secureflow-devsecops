@@ -39,7 +39,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: LayoutDashboard,
         description:
           "Live platform health, workspace metrics, and recent security activity.",
-        phase: "Phase 4 · Live",
+        phase: "Live",
       },
       {
         label: "Projects",
@@ -47,7 +47,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: FolderGit2,
         description:
           "Create, configure, archive, and inspect software projects across environments.",
-        phase: "Phase 4 · Live",
+        phase: "Live",
       },
       {
         label: "Repositories",
@@ -55,7 +55,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: GitBranch,
         description:
           "Connect authorized GitHub repositories, inspect commits, and track scans.",
-        phase: "Phase 4 · Live",
+        phase: "Live",
       },
     ],
   },
@@ -68,7 +68,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: Activity,
         description:
           "Track CI/CD workflow runs, security gates, logs, and execution history.",
-        phase: "Phase 6",
+        phase: "Live",
       },
       {
         label: "Vulnerabilities",
@@ -76,7 +76,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: ShieldAlert,
         description:
           "Triage findings by severity, manage remediation status, and review risk acceptance.",
-        phase: "Phase 8",
+        phase: "Live",
       },
       {
         label: "Security Scans",
@@ -84,7 +84,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: ShieldCheck,
         description:
           "Manage Semgrep SAST, Trivy SCA/container, Gitleaks secret, and OWASP ZAP DAST scans.",
-        phase: "Phase 7",
+        phase: "Live",
       },
       {
         label: "Deployments",
@@ -92,7 +92,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: Rocket,
         description:
           "Promote approved image digests across staging and production with health checks and rollback.",
-        phase: "Phase 10",
+        phase: "Live",
       },
       {
         label: "Reports",
@@ -100,7 +100,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: BarChart3,
         description:
           "Generate and download security, pipeline, deployment, and trend reports in PDF, CSV, or JSON.",
-        phase: "Phase 8",
+        phase: "Live",
       },
     ],
   },
@@ -113,7 +113,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: Users,
         description:
           "Invite members, assign ADMIN / DEVELOPER / VIEWER roles, and manage access.",
-        phase: "Phase 4 · Live",
+        phase: "Live",
       },
       {
         label: "Integrations",
@@ -121,7 +121,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: Blocks,
         description:
           "Configure GitHub App, AWS OIDC, Semgrep, Trivy, Gitleaks, and OWASP ZAP integrations.",
-        phase: "Phase 6 / Phase 9",
+        phase: "Live",
       },
       {
         label: "Audit Logs",
@@ -129,7 +129,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: ScrollText,
         description:
           "Immutable trail of authentication, policy, role, scan, and deployment events.",
-        phase: "Phase 5 · Live",
+        phase: "Live",
       },
       {
         label: "Settings",
@@ -137,7 +137,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: Settings,
         description:
           "Manage workspace details, security policies, notification preferences, and lifecycle.",
-        phase: "Phase 4 · Live",
+        phase: "Live",
       },
     ],
   },
@@ -150,7 +150,7 @@ export const APP_NAV_GROUPS: NavGroup[] = [
         icon: UserCircle,
         description:
           "Manage account details, password changes, and active server-side sessions.",
-        phase: "Phase 3 · Live",
+        phase: "Live",
       },
     ],
   },

@@ -1,4 +1,9 @@
 import type { Request, Response } from "express";
+import {
+  approveDeployment,
+  dispatchDeployment,
+  rollbackDeployment,
+} from "../services/deployment.service";
 import { listAuditLogs } from "../services/audit.service";
 import {
   listNotifications,
@@ -20,6 +25,10 @@ import {
   listScans,
   updateFindingStatus,
 } from "../services/platform.service";
+import {
+  buildReportDownload,
+  createReportRecord,
+} from "../services/reports/report.service";
 import { AppError } from "../utils/AppError";
 import { asyncHandler } from "../utils/asyncHandler";
 
@@ -164,26 +173,47 @@ export const getDeploymentController = asyncHandler(
 );
 
 export const dispatchDeploymentController = asyncHandler(
-  async (_req: Request, _res: Response): Promise<void> => {
-    notImplemented(
-      "AWS EC2/ECR deployment automation is implemented in Phases 9–10.",
+  async (req: Request, res: Response): Promise<void> => {
+    const deployment = await dispatchDeployment(
+      req.workspace!.id,
+      req.user!.id,
+      req.body,
+      req.ip,
     );
+    res.status(201).json({
+      deployment,
+      message:
+        deployment.status === "PENDING_APPROVAL"
+          ? "Production deployment queued for ADMIN approval."
+          : "Deployment approved for execution via AWS EC2/SSM workflow.",
+    });
   },
 );
 
 export const approveDeploymentController = asyncHandler(
-  async (_req: Request, _res: Response): Promise<void> => {
-    notImplemented(
-      "Production deployment approval workflow is implemented in Phase 10.",
+  async (req: Request, res: Response): Promise<void> => {
+    const deployment = await approveDeployment(
+      req.workspace!.id,
+      req.params.id,
+      req.user!.id,
+      req.ip,
     );
+    res.status(200).json({ deployment, message: "Deployment approved" });
   },
 );
 
 export const rollbackDeploymentController = asyncHandler(
-  async (_req: Request, _res: Response): Promise<void> => {
-    notImplemented(
-      "Automated deployment rollback is implemented in Phase 10.",
+  async (req: Request, res: Response): Promise<void> => {
+    const deployment = await rollbackDeployment(
+      req.workspace!.id,
+      req.params.id,
+      req.user!.id,
+      req.ip,
     );
+    res.status(201).json({
+      deployment,
+      message: "Rollback created using previous approved digest",
+    });
   },
 );
 
@@ -203,18 +233,26 @@ export const getReportController = asyncHandler(
 );
 
 export const generateReportController = asyncHandler(
-  async (_req: Request, _res: Response): Promise<void> => {
-    notImplemented(
-      "Security report generation and private S3 archival are implemented in Phases 8–9.",
+  async (req: Request, res: Response): Promise<void> => {
+    const report = await createReportRecord(
+      req.workspace!.id,
+      req.user!.id,
+      req.body,
+      req.ip,
     );
+    res.status(201).json({ report, message: "Report generated" });
   },
 );
 
 export const downloadReportController = asyncHandler(
-  async (_req: Request, _res: Response): Promise<void> => {
-    notImplemented(
-      "Short-lived S3 presigned report downloads are implemented in Phases 8–9.",
+  async (req: Request, res: Response): Promise<void> => {
+    const file = await buildReportDownload(req.workspace!.id, req.params.id);
+    res.setHeader("Content-Type", file.contentType);
+    res.setHeader(
+      "Content-Disposition",
+      `attachment; filename="${file.filename}"`,
     );
+    res.status(200).send(file.body);
   },
 );
 

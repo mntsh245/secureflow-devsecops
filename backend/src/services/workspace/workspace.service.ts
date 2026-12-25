@@ -221,7 +221,18 @@ export async function getWorkspaceSummary(workspaceId: string) {
     totalRepositories,
     totalMembers,
     pendingInvitations,
+    totalPipelineRuns,
+    succeededPipelines,
+    openVulnerabilities,
+    criticalVulnerabilities,
+    highVulnerabilities,
+    mediumVulnerabilities,
+    lowVulnerabilities,
+    infoVulnerabilities,
+    successfulDeployments,
     recentProjects,
+    latestScans,
+    recentActivities,
   ] = await prisma.$transaction([
     prisma.project.count({ where: { workspaceId } }),
     prisma.project.count({ where: { workspaceId, status: "ACTIVE" } }),
@@ -236,6 +247,49 @@ export async function getWorkspaceSummary(workspaceId: string) {
         expiresAt: { gt: new Date() },
       },
     }),
+    prisma.pipeline.count({ where: { workspaceId } }),
+    prisma.pipeline.count({ where: { workspaceId, status: "SUCCEEDED" } }),
+    prisma.finding.count({
+      where: { workspaceId, status: { in: ["OPEN", "IN_PROGRESS"] } },
+    }),
+    prisma.finding.count({
+      where: {
+        workspaceId,
+        severity: "CRITICAL",
+        status: { in: ["OPEN", "IN_PROGRESS"] },
+      },
+    }),
+    prisma.finding.count({
+      where: {
+        workspaceId,
+        severity: "HIGH",
+        status: { in: ["OPEN", "IN_PROGRESS"] },
+      },
+    }),
+    prisma.finding.count({
+      where: {
+        workspaceId,
+        severity: "MEDIUM",
+        status: { in: ["OPEN", "IN_PROGRESS"] },
+      },
+    }),
+    prisma.finding.count({
+      where: {
+        workspaceId,
+        severity: "LOW",
+        status: { in: ["OPEN", "IN_PROGRESS"] },
+      },
+    }),
+    prisma.finding.count({
+      where: {
+        workspaceId,
+        severity: "INFO",
+        status: { in: ["OPEN", "IN_PROGRESS"] },
+      },
+    }),
+    prisma.deployment.count({
+      where: { workspaceId, status: "SUCCEEDED" },
+    }),
     prisma.project.findMany({
       where: { workspaceId },
       orderBy: { updatedAt: "desc" },
@@ -246,7 +300,29 @@ export async function getWorkspaceSummary(workspaceId: string) {
         },
       },
     }),
+    prisma.scan.findMany({
+      where: { workspaceId },
+      orderBy: { createdAt: "desc" },
+      take: 5,
+      include: {
+        project: { select: { id: true, name: true } },
+        _count: { select: { findings: true } },
+      },
+    }),
+    prisma.auditLog.findMany({
+      where: { workspaceId },
+      orderBy: { createdAt: "desc" },
+      take: 6,
+      include: {
+        actor: { select: { id: true, name: true } },
+      },
+    }),
   ]);
+
+  const pipelineSuccessRate =
+    totalPipelineRuns > 0
+      ? Math.round((succeededPipelines / totalPipelineRuns) * 100)
+      : null;
 
   return {
     totalProjects,
@@ -255,6 +331,20 @@ export async function getWorkspaceSummary(workspaceId: string) {
     totalRepositories,
     totalMembers,
     pendingInvitations,
+    totalPipelineRuns,
+    pipelineSuccessRate,
+    openVulnerabilities,
+    criticalVulnerabilities,
+    successfulDeployments,
+    severityDistribution: {
+      CRITICAL: criticalVulnerabilities,
+      HIGH: highVulnerabilities,
+      MEDIUM: mediumVulnerabilities,
+      LOW: lowVulnerabilities,
+      INFO: infoVulnerabilities,
+    },
     recentProjects,
+    latestScans,
+    recentActivities,
   };
 }

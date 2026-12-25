@@ -1,0 +1,10 @@
+{
+  "Rules": [
+    {
+      "ID": "ExpireOldRawReports",
+      "Status": "Enabled",
+      "Filter": { "Prefix": "reports/" },
+      "Expiration": { "Days": 365 }
+    }
+  ]
+}

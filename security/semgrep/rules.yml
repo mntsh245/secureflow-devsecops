@@ -1,0 +1,20 @@
+# SecureFlow Semgrep Custom Rules (Phase 7)
+rules:
+  - id: secureflow.node.no-eval
+    languages: [javascript, typescript]
+    message: Avoid dynamic eval() execution; use safe structured parsing.
+    severity: ERROR
+    metadata:
+      category: security
+      fix: Replace eval() with JSON.parse() or a deterministic parser.
+    patterns:
+      - pattern: eval(...)
+
+  - id: secureflow.node.no-child-process-shell
+    languages: [javascript, typescript]
+    message: Avoid passing shell=true or concatenated user strings to child_process.exec.
+    severity: ERROR
+    metadata:
+      category: command-injection
+      fix: Use execFile/spawn with explicit argument arrays and strict validation.
+    pattern: child_process.exec(...)

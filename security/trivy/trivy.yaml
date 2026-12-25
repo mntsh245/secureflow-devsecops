@@ -1,0 +1,12 @@
+# SecureFlow Trivy Configuration (Phase 7)
+severity:
+  - CRITICAL
+  - HIGH
+  - MEDIUM
+  - LOW
+exit-code: 1
+ignore-unfixed: false
+scan:
+  scanners:
+    - vuln
+    - misconfig

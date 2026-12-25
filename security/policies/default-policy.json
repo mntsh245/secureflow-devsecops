@@ -1,0 +1,8 @@
+{
+  "blockCritical": true,
+  "blockHigh": true,
+  "warnMedium": true,
+  "reportLow": true,
+  "blockSecrets": true,
+  "blockFailedTests": true
+}

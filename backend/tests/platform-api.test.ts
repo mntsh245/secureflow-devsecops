@@ -170,17 +170,8 @@ describe("Phase 5 Platform APIs & OpenAPI", () => {
     expect(allowed.body.finding.status).toBe("IN_PROGRESS");
   });
 
-  it("returns honest 501 NOT_IMPLEMENTED for future-phase dispatch endpoints", async () => {
+  it("returns honest 501 NOT_IMPLEMENTED for future-phase scan dispatch endpoint", async () => {
     mockMembership("ADMIN");
-
-    const pipeRes = await request(app)
-      .post("/api/v1/pipelines/dispatch")
-      .set("Cookie", authCookies())
-      .set("X-CSRF-Token", CSRF_TOKEN)
-      .set("X-Workspace-Id", WORKSPACE_ID)
-      .send({ projectId: PROJECT_ID, branch: "main" });
-    expect(pipeRes.status).toBe(501);
-    expect(pipeRes.body.error.code).toBe("NOT_IMPLEMENTED");
 
     const scanRes = await request(app)
       .post("/api/v1/scans/dispatch")

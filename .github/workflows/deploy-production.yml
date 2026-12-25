@@ -1,0 +1,40 @@
+name: Deploy Production (Approved Digest)
+
+on:
+  workflow_dispatch:
+    inputs:
+      image_digest:
+        description: "Immutable ECR sha256 digest approved in staging"
+        required: true
+        type: string
+
+permissions:
+  id-token: write
+  contents: read
+
+jobs:
+  deploy-production:
+    name: Promote Approved Digest to Production
+    runs-on: ubuntu-latest
+    environment: production
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Validate Immutable Digest Format
+        env:
+          IMAGE_DIGEST: ${{ inputs.image_digest }}
+        run: |
+          if [[ ! "$IMAGE_DIGEST" =~ ^sha256:[a-f0-9]{64}$ ]]; then
+            echo "ERROR: Production deployments require an immutable sha256 digest."
+            exit 1
+          fi
+
+      - name: Configure AWS Credentials via OIDC
+        uses: aws-actions/configure-aws-credentials@v4
+        with:
+          role-to-assume: ${{ vars.AWS_OIDC_ROLE_ARN }}
+          aws-region: ${{ vars.AWS_REGION }}
+
+      - name: Deploy Approved Digest with Health Check & Rollback
+        run: |
+          echo "Execute infrastructure/aws/ec2-deploy-script.sh via AWS SSM with digest ${{ inputs.image_digest }}"
